@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAXXY - Login & Registration</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(10, 20, 50, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            box-shadow: 0 0 30px rgba(0, 150, 255, 0.35), inset 0 0 15px rgba(0, 255, 255, 0.1);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 440px;
+            padding: 35px 30px;
+            color: #fff;
+            position: relative;
+            z-index: 10;
+        }
+
+        .auth-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+
+        .auth-logo-ring {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: cyan;
+            border-bottom-color: aqua;
+            border-left-color: darkturquoise;
+            border-right-color: deepskyblue;
+            box-shadow: 0 0 15px cornflowerblue;
+            animation: spin 8s linear infinite;
+        }
+
+        .auth-logo-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 26px;
+            color: cyan;
+            text-shadow: 0 0 10px cyan;
+        }
+
+        .nav-pills .nav-link {
+            color: #8da4d0;
+            border-radius: 10px;
+            font-weight: 500;
+            padding: 8px 20px;
+            transition: all 0.3s;
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: #00d2ff;
+            color: #03112c;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.6);
+        }
+
+        .form-floating > .form-control {
+            background: rgba(15, 30, 70, 0.85);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #fff;
+            border-radius: 10px;
+        }
+
+        .form-floating > .form-control:focus {
+            background: rgba(15, 30, 70, 0.95);
+            border-color: cyan;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+            color: #fff;
+        }
+
+        .form-floating > label {
+            color: #8da4d0;
+        }
+
+        .input-group-text {
+            background: rgba(15, 30, 70, 0.85);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: cyan;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, #00d2ff 0%, #0066ff 100%);
+            border: none;
+            color: #050b1f;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px;
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+        }
+
+        .btn-neon:hover {
+            background: linear-gradient(135deg, #00ffff 0%, #0088ff 100%);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+            transform: translateY(-2px);
+            color: #030814;
+        }
+
+        .btn-neon:active {
+            transform: translateY(0);
+        }
+
+        .auth-alert {
+            display: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            border: 1px solid transparent;
+        }
+
+        .auth-alert.error {
+            display: block;
+            background: rgba(255, 50, 50, 0.2);
+            border-color: #ff4d4d;
+            color: #ff9999;
+        }
+
+        .auth-alert.success {
+            display: block;
+            background: rgba(0, 255, 150, 0.2);
+            border-color: #00ff96;
+            color: #80ffcc;
+        }
+
+        .text-cyan {
+            color: #00ffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            
+            <!-- Logo Icon with Animation -->
+            <div class="auth-logo">
+                <div class="auth-logo-ring"></div>
+                <div class="auth-logo-inner">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+            </div>
+
+            <div class="text-center mb-3">
+                <h3 class="fw-bold tracking-wide text-cyan mb-1">M.A.X.X.Y</h3>
+                <p class="text-secondary small">Personal AI Voice & Desktop Assistant</p>
+            </div>
+
+            <!-- Dynamic Alert Box -->
+            <div id="authAlert" class="auth-alert"></div>
+
+            <!-- Tabs: Sign In / Sign Up -->
+            <ul class="nav nav-pills nav-fill mb-4 bg-dark bg-opacity-50 p-1 rounded-3" id="authTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="signin-tab" data-bs-toggle="pill" data-bs-target="#signin-pane" type="button" role="tab">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="signup-tab" data-bs-toggle="pill" data-bs-target="#signup-pane" type="button" role="tab">
+                        <i class="bi bi-person-plus me-1"></i> Sign Up
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="authTabsContent">
+                
+                <!-- 1. SIGN IN FORM -->
+                <div class="tab-pane fade show active" id="signin-pane" role="tabpanel">
+                    <form id="signInForm" autocomplete="off">
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com" required>
+                            <label for="loginEmail"><i class="bi bi-envelope me-1"></i> Email address</label>
+                        </div>
+
+                        <div class="input-group mb-4">
+                            <div class="form-floating flex-grow-1">
+                                <input type="password" class="form-control" id="loginPassword" placeholder="Password" style="border-top-right-radius: 0; border-bottom-right-radius: 0;" required>
+                                <label for="loginPassword"><i class="bi bi-lock me-1"></i> Password</label>
+                            </div>
+                            <span class="input-group-text toggle-pwd" data-target="#loginPassword">
+                                <i class="bi bi-eye"></i>
+                            </span>
+                        </div>
+
+                        <button type="submit" id="loginSubmitBtn" class="btn btn-neon">
+                            <i class="bi bi-shield-lock me-1"></i> ACCESS ASSISTANT
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-3 text-secondary small">
+                        New user? <a href="#" id="switchSignUp" class="text-cyan text-decoration-none fw-semibold">Create account</a>
+                    </div>
+                </div>
+
+                <!-- 2. SIGN UP FORM -->
+                <div class="tab-pane fade" id="signup-pane" role="tabpanel">
+                    <form id="signUpForm" autocomplete="off">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="regName" placeholder="Your Name" required>
+                            <label for="regName"><i class="bi bi-person me-1"></i> Full Name</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="regEmail" placeholder="name@example.com" required>
+                            <label for="regEmail"><i class="bi bi-envelope me-1"></i> Email address</label>
+                        </div>
+
+                        <div class="input-group mb-3">
+                            <div class="form-floating flex-grow-1">
+                                <input type="password" class="form-control" id="regPassword" placeholder="Password" style="border-top-right-radius: 0; border-bottom-right-radius: 0;" required>
+                                <label for="regPassword"><i class="bi bi-lock me-1"></i> Create Password</label>
+                            </div>
+                            <span class="input-group-text toggle-pwd" data-target="#regPassword">
+                                <i class="bi bi-eye"></i>
+                            </span>
+                        </div>
+
+                        <div class="form-floating mb-4">
+                            <input type="password" class="form-control" id="regConfirmPassword" placeholder="Confirm Password" required>
+                            <label for="regConfirmPassword"><i class="bi bi-shield-check me-1"></i> Confirm Password</label>
+                        </div>
+
+                        <button type="submit" id="registerSubmitBtn" class="btn btn-neon">
+                            <i class="bi bi-person-check me-1"></i> CREATE ACCOUNT
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3 text-secondary small">
+                        Already have an account? <a href="#" id="switchSignIn" class="text-cyan text-decoration-none fw-semibold">Sign In</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Database indicator -->
+            <div class="text-center mt-4 pt-2 border-top border-secondary border-opacity-25 text-secondary" style="font-size: 12px;">
+                <i class="bi bi-database me-1 text-info"></i> Connected to SQLite3 Database (<code>maxxy.db</code>)
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="/eel.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            
+            // Password Show/Hide Toggle
+            $(".toggle-pwd").click(function() {
+                const targetId = $(this).data("target");
+                const input = $(targetId);
+                const icon = $(this).find("i");
+
+                if (input.attr("type") === "password") {
+                    input.attr("type", "text");
+                    icon.removeClass("bi-eye").addClass("bi-eye-slash");
+                } else {
+                    input.attr("type", "password");
+                    icon.removeClass("bi-eye-slash").addClass("bi-eye");
+                }
+            });
+
+            // Switch tabs via links
+            $("#switchSignUp").click(function(e) {
+                e.preventDefault();
+                $("#signup-tab").tab("show");
+            });
+
+            $("#switchSignIn").click(function(e) {
+                e.preventDefault();
+                $("#signin-tab").tab("show");
+            });
+
+            function showAlert(msg, isSuccess = false) {
+                const alertBox = $("#authAlert");
+                alertBox.removeClass("error success").addClass(isSuccess ? "success" : "error");
+                alertBox.html((isSuccess ? '<i class="bi bi-check-circle-fill me-1"></i> ' : '<i class="bi bi-exclamation-triangle-fill me-1"></i> ') + msg);
+                alertBox.fadeIn(200);
+            }
+
+            // 1. Handle Sign In
+            $("#signInForm").submit(async function(e) {
+                e.preventDefault();
+                const email = $("#loginEmail").val().trim();
+                const password = $("#loginPassword").val().trim();
+
+                if (!email || !password) {
+                    showAlert("Please enter both email and password.");
+                    return;
+                }
+
+                $("#loginSubmitBtn").prop("disabled", true).html('<span class="spinner-border spinner-border-sm me-2"></span> Authenticating...');
+
+                try {
+                    // Call Python backend exposed function via Eel
+                    const response = await eel.login_user(email, password)();
+                    
+                    if (response.status === "success") {
+                        showAlert(response.message, true);
+                        // Save session to localStorage
+                        localStorage.setItem("maxxy_user", JSON.stringify(response.user));
+
+                        setTimeout(function() {
+                            window.location.href = "index.html";
+                        }, 800);
+                    } else {
+                        showAlert(response.message, false);
+                        $("#loginSubmitBtn").prop("disabled", false).html('<i class="bi bi-shield-lock me-1"></i> ACCESS ASSISTANT');
+                    }
+                } catch (err) {
+                    console.error("Login error:", err);
+                    showAlert("Communication error with backend: " + err, false);
+                    $("#loginSubmitBtn").prop("disabled", false).html('<i class="bi bi-shield-lock me-1"></i> ACCESS ASSISTANT');
+                }
+            });
+
+            // 2. Handle Sign Up
+            $("#signUpForm").submit(async function(e) {
+                e.preventDefault();
+                const name = $("#regName").val().trim();
+                const email = $("#regEmail").val().trim();
+                const password = $("#regPassword").val().trim();
+                const confirmPassword = $("#regConfirmPassword").val().trim();
+
+                if (!name || !email || !password) {
+                    showAlert("Please fill in all required fields.");
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    showAlert("Passwords do not match! Please check and retry.");
+                    return;
+                }
+
+                if (password.length < 4) {
+                    showAlert("Password should be at least 4 characters long.");
+                    return;
+                }
+
+                $("#registerSubmitBtn").prop("disabled", true).html('<span class="spinner-border spinner-border-sm me-2"></span> Registering in SQLite3...');
+
+                try {
+                    // Call Python backend exposed function via Eel
+                    const response = await eel.register_user(name, email, password)();
+
+                    if (response.status === "success") {
+                        showAlert(response.message + " Redirecting...", true);
+                        // Save session
+                        localStorage.setItem("maxxy_user", JSON.stringify(response.user));
+
+                        setTimeout(function() {
+                            window.location.href = "index.html";
+                        }, 1000);
+                    } else {
+                        showAlert(response.message, false);
+                        $("#registerSubmitBtn").prop("disabled", false).html('<i class="bi bi-person-check me-1"></i> CREATE ACCOUNT');
+                    }
+                } catch (err) {
+                    console.error("Registration error:", err);
+                    showAlert("Communication error: " + err, false);
+                    $("#registerSubmitBtn").prop("disabled", false).html('<i class="bi bi-person-check me-1"></i> CREATE ACCOUNT');
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

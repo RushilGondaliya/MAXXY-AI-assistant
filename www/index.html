@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAXXY - AI Voice Assistant</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <div class="top-nav">
+        <div class="user-badge">
+            <span class="status-dot"></span>
+            <span>Welcome, <strong id="userNameBadge" class="text-info">User</strong></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-info rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                <i class="bi bi-gear-fill me-1"></i> Settings
+            </button>
+            <button id="topLogoutBtn" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Log Out">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        
+        <!-- Oval Section (Default view) -->
+        <section id="Oval" class="mb-4">
+            <div class="Row">
+              <div class="col-md-1"></div>
+              <div class="col-md-10">
+                <div id="loader-wrapper">
+                    <div id="loader">
+                        <div id="loader1"></div>
+                    </div>
+                    <p>MAXXY</p>
+                </div>
+                
+                <h5 class="text-light text text-center" style="white-space: nowrap;">Ask me anything</h5>    
+                
+                <!-- Input Box Toolbar -->
+                 <div class="col-12 mt-4 pt-4">
+                    <div class="text-center">
+                        <div id="textinput" class="d-flex align-items-center">
+                            <input type="text" class="input-field" name="chatbox" id="chatbox" placeholder="Ask Maxxy or type a command... (e.g. open youtube, time)" autocomplete="off">
+                            <button id="sendbtn" class="glow-on-hover" title="Send Text Command"><i class="bi bi-send-fill"></i></button>
+                            <button id="micbtn" class="glow-on-hover" title="Voice Command (Mic)"><i class="bi bi-mic-fill"></i></button>
+                            <button id="chatbtn" class="glow-on-hover" data-bs-toggle="offcanvas" data-bs-target="#offcanvasscrolling" title="Open Chat Drawer"><i class="bi bi-chat-dots-fill"></i></button>
+                            <button id="settingbtn" class="glow-on-hover" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Settings"><i class="bi bi-gear-fill"></i></button>
+                        </div>
+                    </div>
+                 </div>
+              </div>
+              <div class="col-md-1"></div>
+            </div>
+        </section>
+
+        <!-- Siri Wave Section (Active during voice/speaking) -->
+        <section id="Siriwave" class="mb-4" hidden>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="d-flex flex-column justify-content-center align-items-center" style="height: 100vh;">
+                            <div class="text-center">
+                                <h5 class="text-light mb-4 siri-message" style="font-size: 24px; color: #00ffff !important;">Hello, I am M.A.X.X.Y</h5>
+                                <div id="siri-container"></div>
+                                <div class="mt-4">
+                                    <button id="stopListeningBtn" class="btn btn-sm btn-outline-light rounded-pill px-4">
+                                        <i class="bi bi-x-circle me-1"></i> Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Offcanvas Chat Drawer -->
+    <div class="offcanvas offcanvas-end offcanvas-dark" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" id="offcanvasscrolling">
+        <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+            <h5 class="offcanvas-title text-info d-flex align-items-center">
+                <i class="bi bi-robot me-2"></i> Maxxy Chat Assistant
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            
+            <!-- Quick Suggestion Chips -->
+            <div class="mb-3">
+                <div class="text-secondary small mb-2"><i class="bi bi-lightning-fill text-warning me-1"></i> Quick Prompts:</div>
+                <div class="d-flex flex-wrap gap-1">
+                    <button class="chip-btn quick-chip" data-cmd="What time is it?">⏰ Time</button>
+                    <button class="chip-btn quick-chip" data-cmd="Today's date">📅 Date</button>
+                    <button class="chip-btn quick-chip" data-cmd="Tell me a joke">😂 Joke</button>
+                    <button class="chip-btn quick-chip" data-cmd="Open YouTube">▶️ YouTube</button>
+                    <button class="chip-btn quick-chip" data-cmd="Open Google">🌐 Google</button>
+                    <button class="chip-btn quick-chip" data-cmd="Open Notepad">💻 Notepad</button>
+                    <button class="chip-btn quick-chip" data-cmd="Play Believer on YouTube">🎵 Play Believer</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Messages History -->
+            <div class="chat-history flex-grow-1" id="chatHistoryContainer">
+                <div class="chat-bubble assistant">
+                    <div class="sender-label text-info">MAXXY</div>
+                    <div>Hello! I'm online and connected to your desktop. You can speak to me or type your commands here!</div>
+                </div>
+            </div>
+
+            <!-- Drawer Text Input -->
+            <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
+                <div class="input-group">
+                    <input type="text" class="form-control bg-dark text-light border-secondary border-opacity-50" id="drawerChatInput" placeholder="Type a message..." autocomplete="off">
+                    <button class="btn btn-info" id="drawerSendBtn" type="button">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Settings Modal (3 Interactive Features) -->
+    <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content cyber-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title text-cyan" id="settingsModalLabel">
+                        <i class="bi bi-sliders2 me-2"></i> MAXXY Configuration & Settings
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <!-- Settings Tabs -->
+                    <ul class="nav nav-pills mb-4 gap-2" id="settingsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="voice-tab" data-bs-toggle="pill" data-bs-target="#voice-pane" type="button" role="tab">
+                                <i class="bi bi-soundwave me-1"></i> Voice & Speech
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="shortcuts-tab" data-bs-toggle="pill" data-bs-target="#shortcuts-pane" type="button" role="tab">
+                                <i class="bi bi-link-45deg me-1"></i> Custom Shortcuts
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="account-tab" data-bs-toggle="pill" data-bs-target="#account-pane" type="button" role="tab">
+                                <i class="bi bi-person-badge me-1"></i> User Account
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="settingsTabsContent">
+                        
+                        <!-- Feature 1: Voice & Speech Settings -->
+                        <div class="tab-pane fade show active" id="voice-pane" role="tabpanel">
+                            <h6 class="text-info mb-3"><i class="bi bi-volume-up me-1"></i> Voice Engine Settings</h6>
+                            
+                            <div class="mb-3">
+                                <label for="settingVoiceSelect" class="form-label small text-secondary">Select Assistant Voice</label>
+                                <select class="form-select" id="settingVoiceSelect">
+                                    <option value="2">Microsoft Zira (Female - English US)</option>
+                                    <option value="1">Microsoft Hazel (Female - English UK)</option>
+                                    <option value="0">Microsoft David (Male - English US)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="settingVoiceRate" class="form-label small text-secondary mb-0">Speech Speed Rate</label>
+                                    <span id="rateValueDisplay" class="badge bg-info text-dark">175 wpm</span>
+                                </div>
+                                <input type="range" class="form-range" id="settingVoiceRate" min="120" max="240" step="5" value="175">
+                                <div class="d-flex justify-content-between text-secondary" style="font-size: 11px;">
+                                    <span>Slow (120)</span>
+                                    <span>Normal (175)</span>
+                                    <span>Fast (240)</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-info" id="btnTestVoice">
+                                    <i class="bi bi-play-circle me-1"></i> Test Voice Sample
+                                </button>
+                                <button type="button" class="btn btn-info" id="btnSaveVoiceSettings">
+                                    <i class="bi bi-check2-circle me-1"></i> Apply Voice Settings
+                                </button>
+                            </div>
+                            <div id="voiceAlertBox" class="small mt-2" style="display: none;"></div>
+                        </div>
+
+                        <!-- Feature 2: Custom Shortcuts & Commands Manager -->
+                        <div class="tab-pane fade" id="shortcuts-pane" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="text-info mb-0"><i class="bi bi-database-check me-1"></i> Manage App & Web Shortcuts (SQLite3)</h6>
+                                <button class="btn btn-sm btn-outline-info" id="btnRefreshShortcuts">
+                                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                                </button>
+                            </div>
+
+                            <!-- Add Shortcut Form -->
+                            <div class="p-3 mb-3 rounded-3" style="background: rgba(15, 30, 70, 0.5); border: 1px dashed rgba(0, 255, 255, 0.3);">
+                                <div class="small text-secondary mb-2 fw-semibold">Add New Shortcut to Database:</div>
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <select class="form-select form-select-sm" id="newCmdType">
+                                            <option value="web">Website URL</option>
+                                            <option value="sys">System App</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control form-control-sm" id="newCmdName" placeholder="Name (e.g. GitHub)">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control form-control-sm" id="newCmdTarget" placeholder="URL or Path (e.g. github.com)">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button class="btn btn-sm btn-info w-100" id="btnAddShortcut">
+                                            <i class="bi bi-plus-lg me-1"></i> Add
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="shortcutAlertBox" class="small mt-2" style="display: none;"></div>
+                            </div>
+
+                            <!-- Existing Shortcuts List -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="small fw-bold text-info mb-2"><i class="bi bi-globe me-1"></i> Web Commands:</div>
+                                    <div id="webCommandsList" style="max-height: 200px; overflow-y: auto;">
+                                        <!-- Loaded dynamically -->
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="small fw-bold text-info mb-2"><i class="bi bi-laptop me-1"></i> System Commands:</div>
+                                    <div id="sysCommandsList" style="max-height: 200px; overflow-y: auto;">
+                                        <!-- Loaded dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature 3: User Account & Assistant Details -->
+                        <div class="tab-pane fade" id="account-pane" role="tabpanel">
+                            <h6 class="text-info mb-3"><i class="bi bi-person-circle me-1"></i> User Session & Database Info</h6>
+                            
+                            <div class="p-3 rounded-3 mb-3" style="background: rgba(15, 30, 70, 0.5); border: 1px solid rgba(0, 255, 255, 0.2);">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #00d2ff; color: #03112c; font-size: 24px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0 text-light" id="profileNameDisplay">User</h5>
+                                        <div class="text-secondary small" id="profileEmailDisplay">user@example.com</div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 text-secondary small">
+                                    <div class="col-6">Assistant Name: <strong class="text-light">MAXXY</strong></div>
+                                    <div class="col-6">Storage: <strong class="text-light">SQLite3 (maxxy.db)</strong></div>
+                                    <div class="col-6">Status: <strong class="text-success"><i class="bi bi-circle-fill" style="font-size: 8px;"></i> Online & Ready</strong></div>
+                                    <div class="col-6">Mode: <strong class="text-light">Desktop Voice + Text Chat</strong></div>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn btn-outline-danger" id="modalLogoutBtn">
+                                <i class="bi bi-box-arrow-right me-1"></i> Sign Out from Maxxy
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="/eel.js"></script>
+    <script src="https://unpkg.com/siriwave/dist/siriwave.umd.min.js"></script>
+    <script type="text/javascript" src="controlar.js"></script>
+    <script src="main.js"></script>
+
+</body>
+</html>
